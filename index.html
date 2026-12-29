@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#d97706" />
+  <title>ရွှေပုံကြီး မြေတင်မြေချ လုပ်ငန်း</title>
+  <style>
+    :root {
+      --bg: #fffaf0;
+      --card: #ffffff;
+      --amber-50: #fef3c7;
+      --amber-100: #fde68a;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+      --brown: #78350f;
+      --text: #292524;
+      --muted: #57534e;
+      --border: #f59e0b44;
+      --ok: #15803d;
+      --err: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Myanmar", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: #92400e; color: #fffbeb;
+      display: grid; place-items: center; font-weight: 800;
+      overflow: hidden; border: 2px solid var(--amber-600); flex-shrink: 0;
+    }
+    .badge img { width: 100%; height: 100%; object-fit: cover; }
+    .brand h1 { margin: 0; font-size: 1rem; color: var(--brown); }
+    .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+    .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    button {
+      border: 1px solid var(--amber-600);
+      background: var(--amber-600);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    button.secondary { background: #fff; color: var(--brown); }
+    button.danger { background: var(--err); border-color: var(--err); }
+    button.ok { background: var(--ok); border-color: var(--ok); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .container { max-width: 920px; margin: 14px auto; padding: 0 12px; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: 0 4px 14px #d9770614;
+    }
+    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; font-size: 0.84rem; }
+    .pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      background: var(--amber-50); border: 1px solid var(--border);
+      color: var(--brown); font-weight: 700; font-size: 0.8rem;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+    .loc-box {
+      border: 1px solid var(--border); background: #fffdf7;
+      border-radius: 16px; padding: 12px; display: grid; gap: 8px;
+    }
+    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--brown); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 11px; border-radius: 12px;
+      border: 1px solid #d6d3d1; font-size: 0.9rem; background: #fff;
+    }
+    .route-preview {
+      background: var(--amber-50); border: 1px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; font-size: 0.86rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center;
+    }
+    .job-card {
+      border: 1px solid #e7e5e4; background: #fffdf7;
+      border-radius: 16px; padding: 12px; margin-top: 10px; display: grid; gap: 8px;
+    }
+    .progress-wrap { height: 10px; background: #fde68a66; border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, #d97706, #15803d); transition: width 0.25s ease; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #fffbeb; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 6px; z-index: 25;
+    }
+    .bottom-nav button {
+      flex: 1; max-width: 180px; background: transparent; color: var(--muted);
+      border: none; border-radius: 12px; padding: 8px 6px; font-size: 0.82rem;
+    }
+    .bottom-nav button.active { background: var(--amber-100); color: var(--brown); font-weight: 800; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: #00000066;
+      display: none; place-items: center; padding: 14px; z-index: 50;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--bg); border: 2px solid var(--amber-600);
+      border-radius: 18px; width: 100%; max-width: 500px; padding: 16px;
+      display: grid; gap: 10px; max-height: 90vh; overflow-y: auto;
+    }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
+    a.map-link { color: var(--brown); font-weight: 700; text-decoration: underline; font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="badge">
+        <img src="16086.jpg" alt="SPG" onerror="this.remove(); document.getElementById('spgFallback').style.display='block';" />
+        <span id="spgFallback" style="display:none;">SPG</span>
+      </div>
+      <div>
+        <h1>ရွှေပုံကြီး မြေတင်မြေချ လုပ်ငန်း</h1>
+        <p id="sessionInfo">အကောင့်မဝင်ရသေးပါ</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="secondary" onclick="openModal('syncModal')">Cloud / Config</button>
+      <button id="authBtn" onclick="openModal('authModal')">အကောင့်ဝင်ရန်</button>
+      <button id="logoutBtn" class="secondary hidden" onclick="logout()">ထွက်ရန်</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card status-bar">
+      <div>Live Sync: <span class="pill" id="syncStatus">localStorage (Config မထည့်ရသေး)</span></div>
+      <div class="muted" id="pendingNotice"></div>
+    </section>
+
+    <!-- Jobs Tab -->
+    <section id="jobsTab" class="card">
+      <h2 style="margin:0 0 10px; font-size:1rem; color:var(--brown);">အလုပ်တင်ရန် (Approved Customer / Admin)</h2>
+      <div class="grid-2">
+        <div>
+          <label>ကားအမျိုးအစား</label>
+          <select id="truckType">
+            <option value="Dumper (၁၀ ဘီး)">Dumper (၁၀ ဘီး)</option>
+            <option value="Tipper (၆ ဘီး)">Tipper (၆ ဘီး)</option>
+            <option value="Backhoe / Excavator">Backhoe / Excavator</option>
+          </select>
+        </div>
+        <div>
+          <label>စုစုပေါင်း စီးရေ (Total)</label>
+          <input id="truckTotal" type="number" min="1" value="5" />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:10px;">
+        <div class="loc-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>Pickup (မြေတင်နေရာ)</strong>
+            <button type="button" class="secondary" onclick="captureGPS('pickup')">GPS ယူမယ်</button>
+          </div>
+          <input id="pickupLabel" placeholder="နေရာအမည် (ဥပမာ - တောင်ဒဂုံ မြေကွက်)" oninput="updateRoutePreview()" />
+          <input id="pickupMap" placeholder="Google Maps Link သို့မဟုတ် lat,lng" oninput="parseMapInput('pickup')" />
+          <div class="grid-2">
+            <input id="pickupLat" placeholder="Lat (ဥပမာ 16.84)" oninput="updateRoutePreview()" />
+            <input id="pickupLng" placeholder="Lng (ဥပမာ 96.22)" oninput="updateRoutePreview()" />
+          </div>
+        </div>
+
+        <div class="loc-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>Drop-off (မြေချနေရာ)</strong>
+            <button type="button" class="secondary" onclick="captureGPS('drop')">GPS ယူမယ်</button>
+          </div>
+          <input id="dropLabel" placeholder="နေရာအမည် (ဥပမာ - သန်လျင် မြေချကွင်း)" oninput="updateRoutePreview()" />
+          <input id="dropMap" placeholder="Google Maps Link သို့မဟုတ် lat,lng" oninput="parseMapInput('drop')" />
+          <div class="grid-2">
+            <input id="dropLat" placeholder="Lat (ဥပမာ 16.77)" oninput="updateRoutePreview()" />
+            <input id="dropLng" placeholder="Lng (ဥပမာ 96.25)" oninput="updateRoutePreview()" />
+          </div>
+        </div>
+      </div>
+
+      <div class="route-preview" style="margin-top:10px;">
+        <div id="routeEstimate">အနီးဆုံးလမ်းကြောင်း: Pickup / Drop-off coordinate ထည့်ပါ</div>
+        <a id="previewDirLink" class="map-link hidden" target="_blank" rel="noopener">Google Maps Directions ဖွင့်ရန်</a>
+      </div>
+
+      <div style="margin-top:10px;">
+        <button onclick="createJob()">အလုပ်တင်မည်</button>
+      </div>
+
+      <div id="jobsList"></div>
+    </section>
+
+    <!-- Users Tab (Admin) -->
+    <section id="usersTab" class="card hidden">
+      <h2 style="margin:0 0 10px; font-size:1rem; color:var(--brown);">အသုံးပြုသူများ (Admin Controls)</h2>
+      <div id="usersList"></div>
+    </section>
+
+    <!-- History Tab (Admin) -->
+    <section id="historyTab" class="card hidden">
+      <h2 style="margin:0 0 10px; font-size:1rem; color:var(--brown);">History (Admin သီးသန့်)</h2>
+      <div id="historyList"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button id="navJobs" class="active" onclick="switchTab('jobsTab','navJobs')">ကားထွက်စာရင်း</button>
+    <button id="navUsers" class="hidden" onclick="switchTab('usersTab','navUsers')">အသုံးပြုသူများ</button>
+    <button id="navHistory" class="hidden" onclick="switchTab('historyTab','navHistory')">History</button>
+  </nav>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">ရွှေပုံကြီး အကောင့်</h3>
+        <button class="secondary" onclick="closeModal('authModal')">ပိတ်ရန်</button>
+      </div>
+      <div class="actions">
+        <button id="tabLoginBtn" onclick="setAuthMode('login')">အကောင့်ဝင်ရန်</button>
+        <button id="tabRegBtn" class="secondary" onclick="setAuthMode('register')">အကောင့်သစ်ဖွင့်ရန်</button>
+      </div>
+      <div id="loginBox">
+        <label>ဖုန်းနံပါတ် သို့မဟုတ် Gmail/Email</label>
+        <input id="loginId" placeholder="09762576856 သို့မဟုတ် name@gmail.com" />
+        <label style="margin-top:8px;">စကားဝှက်</label>
+        <input id="loginPass" type="password" placeholder="စကားဝှက်" />
+        <button style="margin-top:10px; width:100%;" onclick="loginUser()">အကောင့်ဝင်မည်</button>
+      </div>
+      <div id="registerBox" class="hidden">
+        <label>အမည်</label>
+        <input id="regName" placeholder="အမည်အပြည့်အစုံ" />
+        <label style="margin-top:8px;">ဖုန်းနံပါတ်</label>
+        <input id="regPhone" placeholder="09xxxxxxxxx" />
+        <label style="margin-top:8px;">Gmail / Email (Optional)</label>
+        <input id="regEmail" placeholder="example@gmail.com" />
+        <label style="margin-top:8px;">စကားဝှက်</label>
+        <input id="regPass" type="password" placeholder="စကားဝှက်" />
+        <button style="margin-top:10px; width:100%;" onclick="registerUser()">စာရင်းသွင်းမည်</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Config Modal -->
+  <div class="modal-backdrop" id="syncModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0;">Firebase Config (Live Sync)</h3>
+        <button class="secondary" onclick="closeModal('syncModal')">ပိတ်ရန်</button>
+      </div>
+      <p class="muted" style="margin:0;">Firebase Console → Project settings → General → Your apps (Config) ထဲက JSON/object ကို ထည့်ပြီး Save နှိပ်ပါ။</p>
+      <textarea id="firebaseConfigInput" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
+      <div class="actions">
+        <button onclick="saveFirebaseConfig()">Save & Connect</button>
+        <button class="secondary" onclick="clearFirebaseConfig()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const ADMIN_PHONE = "09762576856";
+    const ADMIN_PASS = "pnnk2005";
+    const STORAGE_KEY = "spg_live_state_v2";
+    const CFG_KEY = "spg_live_cfg_v2";
+
+    let db = null;
+    let unsubs = [];
+    let state = loadLocal();
+    let currentUser = JSON.parse(sessionStorage.getItem("spg_session_v2") || "null");
+
+    function loadLocal() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { users: [], jobs: [], history: [] }; }
+      catch { return { users: [], jobs: [], history: [] }; }
+    }
+    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    function parseConfig(raw) {
+      const cleaned = raw.trim().replace(/^const\s+firebaseConfig\s*=\s*/, "").replace(/;$/, "");
+      return JSON.parse(cleaned);
+    }
+
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const toRad = d => (d * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function buildRouteInfo(pLat, pLng, dLat, dLng) {
+      const valid = [pLat, pLng, dLat, dLng].every(v => Number.isFinite(v));
+      if (!valid) return null;
+      const straightKm = haversineKm(pLat, pLng, dLat, dLng);
+      const estRoadKm = straightKm * 1.28;
+      const estMins = Math.max(1, Math.round((estRoadKm / 32) * 60));
+      const url = `https://www.google.com/maps/dir/?api=1&origin=${pLat},${pLng}&destination=${dLat},${dLng}&travelmode=driving`;
+      return { straightKm: straightKm.toFixed(2), estRoadKm: estRoadKm.toFixed(2), estMins, url };
+    }
+
+    window.parseMapInput = (prefix) => {
+      const raw = document.getElementById(prefix + "Map").value.trim();
+      const match = raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/) || raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (match) {
+        document.getElementById(prefix + "Lat").value = match[1];
+        document.getElementById(prefix + "Lng").value = match[2];
+      }
+      updateRoutePreview();
+    };
+
+    window.captureGPS = (prefix) => {
+      if (!navigator.geolocation) return alert("ဒီ Browser မှာ GPS မရပါ။");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          document.getElementById(prefix + "Lat").value = pos.coords.latitude.toFixed(6);
+          document.getElementById(prefix + "Lng").value = pos.coords.longitude.toFixed(6);
+          updateRoutePreview();
+        },
+        err => alert("GPS ရယူမရပါ: " + err.message),
+        { enableHighAccuracy: true }
+      );
+    };
+
+    window.updateRoutePreview = () => {
+      const pLat = parseFloat(document.getElementById("pickupLat").value);
+      const pLng = parseFloat(document.getElementById("pickupLng").value);
+      const dLat = parseFloat(document.getElementById("dropLat").value);
+      const dLng = parseFloat(document.getElementById("dropLng").value);
+      const info = buildRouteInfo(pLat, pLng, dLat, dLng);
+      const estEl = document.getElementById("routeEstimate");
+      const linkEl = document.getElementById("previewDirLink");
+      if (!info) {
+        estEl.textContent = "အနီးဆုံးလမ်းကြောင်း: Pickup / Drop-off coordinate ထည့်ပါ";
+        linkEl.classList.add("hidden");
+        return;
+      }
+      estEl.textContent = `အနီးဆုံးခန့်မှန်းလမ်းကြောင်း: ~${info.estRoadKm} km (လေကြောင်း ${info.straightKm} km · ~${info.estMins} min)`;
+      linkEl.href = info.url;
+      linkEl.classList.remove("hidden");
+    };
+
+    async function initFirebase() {
+      unsubs.forEach(u => u && u());
+      unsubs = [];
+      const rawCfg = localStorage.getItem(CFG_KEY);
+      const inputEl = document.getElementById("firebaseConfigInput");
+      if (rawCfg && inputEl) inputEl.value = rawCfg;
+
+      if (!rawCfg) {
+        db = null;
+        document.getElementById("syncStatus").textContent = "localStorage (Config မထည့်ရသေး)";
+        renderAll();
+        return;
+      }
+      try {
+        const cfg = parseConfig(rawCfg);
+        const app = initializeApp(cfg, "spg-live-" + cfg.projectId);
+        db = getFirestore(app);
+        document.getElementById("syncStatus").textContent = "Firestore Live (" + cfg.projectId + ")";
+
+        unsubs.push(onSnapshot(collection(db, "users"), snap => {
+          state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          saveLocal(); renderAll();
+        }));
+        unsubs.push(onSnapshot(query(collection(db, "jobs"), orderBy("createdAt", "desc")), snap => {
+          state.jobs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          saveLocal(); renderAll();
+        }));
+        unsubs.push(onSnapshot(query(collection(db, "history"), orderBy("createdAt", "desc")), snap => {
+          state.history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          saveLocal(); renderAll();
+        }));
+      } catch (err) {
+        db = null;
+        document.getElementById("syncStatus").textContent = "Config Error: " + err.message;
+        renderAll();
+      }
+    }
+
+    window.saveFirebaseConfig = () => {
+      const raw = document.getElementById("firebaseConfigInput").value.trim();
+      if (!raw) return alert("Config ထည့်ပါ။");
+      try {
+        parseConfig(raw);
+        localStorage.setItem(CFG_KEY, raw);
+        closeModal("syncModal");
+        initFirebase();
+      } catch (e) { alert("Config JSON မမှန်ပါ: " + e.message); }
+    };
+    window.clearFirebaseConfig = () => {
+      localStorage.removeItem(CFG_KEY);
+      document.getElementById("firebaseConfigInput").value = "";
+      initFirebase();
+    };
+
+    async function persistUser(user) {
+      const idx = state.users.findIndex(u => u.id === user.id);
+      if (idx >= 0) state.users[idx] = user; else state.users.push(user);
+      saveLocal();
+      if (db) await setDoc(doc(db, "users", user.id), user, { merge: true });
+      renderAll();
+    }
+
+    async function addHistory(text) {
+      const entry = { id: "h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), text, createdAt: Date.now() };
+      state.history.unshift(entry);
+      saveLocal();
+      if (db) await setDoc(doc(db, "history", entry.id), entry);
+    }
+
+    window.registerUser = async () => {
+      const name = document.getElementById("regName").value.trim();
+      const phone = document.getElementById("regPhone").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const pass = document.getElementById("regPass").value;
+      if (!name || !phone || !pass) return alert("အမည်၊ ဖုန်းနံပါတ် နဲ့ စကားဝှက် ထည့်ပါ။");
+      const id = "u_" + phone.replace(/\D/g, "");
+      const user = { id, name, phone, email, pass, role: "customer", status: "pending", createdAt: Date.now() };
+      await persistUser(user);
+      currentUser = user;
+      sessionStorage.setItem("spg_session_v2", JSON.stringify(currentUser));
+      closeModal("authModal");
+      alert("စာရင်းသွင်းပြီးပါပြီ။ Admin အတည်ပြုချက်ကို စောင့်ဆိုင်းနေပါသည်။");
+    };
+
+    window.loginUser = () => {
+      const idInput = document.getElementById("loginId").value.trim();
+      const pass = document.getElementById("loginPass").value;
+      if (idInput === ADMIN_PHONE && pass === ADMIN_PASS) {
+        currentUser = { id: "admin_main", name: "Admin", phone: ADMIN_PHONE, role: "admin", status: "approved" };
+        sessionStorage.setItem("spg_session_v2", JSON.stringify(currentUser))

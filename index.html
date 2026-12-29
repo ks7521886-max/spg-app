@@ -3,451 +3,469 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#d97706" />
+  <meta name="theme-color" content="#0f766e" />
   <title>ရွှေပုံကြီး မြေတင်မြေချ လုပ်ငန်း</title>
   <style>
     :root {
-      --bg: #fffaf0;
-      --card: #ffffff;
-      --amber-50: #fef3c7;
-      --amber-100: #fde68a;
-      --amber-600: #d97706;
-      --amber-700: #b45309;
-      --brown: #78350f;
-      --text: #292524;
-      --muted: #57534e;
-      --border: #f59e0b44;
-      --ok: #15803d;
-      --err: #dc2626;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --navy: #0f172a;
+      --teal: #0f766e;
+      --emerald: #10b981;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --danger: #dc2626;
+      --line: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Noto Sans Myanmar", sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       padding-bottom: 84px;
     }
-    header {
-      background: linear-gradient(135deg, #fef3c7, #fde68a);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
+    .wrap { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .badge {
-      width: 46px; height: 46px; border-radius: 14px;
-      background: #92400e; color: #fffbeb;
-      display: grid; place-items: center; font-weight: 800;
-      overflow: hidden; border: 2px solid var(--amber-600); flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 10px; flex: none;
+      background: var(--navy); color: #fff; font-weight: 800; font-size: 12px;
+      display: grid; place-items: center; overflow: hidden;
     }
-    .badge img { width: 100%; height: 100%; object-fit: cover; }
-    .brand h1 { margin: 0; font-size: 1rem; color: var(--brown); }
-    .brand p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
-    .actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    button {
-      border: 1px solid var(--amber-600);
-      background: var(--amber-600);
-      color: #fff;
-      padding: 8px 12px;
-      border-radius: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.85rem;
+    .badge img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-title { font-weight: 800; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand-sub { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--amber); display: inline-block; }
+    .dot.live { background: var(--emerald); }
+    .top-actions { display: flex; gap: 6px; flex: none; }
+
+    button, input, select, textarea { font: inherit; }
+    .btn {
+      border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+      border-radius: 12px; padding: 8px 12px; font-weight: 700; font-size: 13px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     }
-    button.secondary { background: #fff; color: var(--brown); }
-    button.danger { background: var(--err); border-color: var(--err); }
-    button.ok { background: var(--ok); border-color: var(--ok); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .container { max-width: 920px; margin: 14px auto; padding: 0 12px; display: grid; gap: 12px; }
+    .btn:active { transform: scale(0.98); }
+    .btn-dark { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .btn-emerald { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn-soft-danger { background: #fef2f2; color: var(--danger); border-color: #fecaca; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+
+    .banner {
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex; gap: 14px; align-items: flex-start;
+    }
+    .banner.closed { background: #fef2f2; border-color: #fecaca; }
+    .megaphone {
+      width: 48px; height: 48px; border-radius: 14px; flex: none;
+      background: var(--emerald); color: #fff; display: grid; place-items: center; font-size: 22px;
+    }
+    .banner.closed .megaphone { background: var(--danger); }
+    .banner-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .banner-title { font-size: 20px; font-weight: 900; margin: 0; }
+    .pill-count {
+      background: var(--teal); color: #fff; font-weight: 800; font-size: 12px;
+      padding: 3px 10px; border-radius: 99px;
+    }
+    .banner-desc { margin: 6px 0 12px; color: #334155; font-size: 14px; line-height: 1.5; }
+    .banner-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .date-chip {
+      background: #fff; border: 1px solid var(--line); color: var(--muted);
+      padding: 6px 10px; border-radius: 99px; font-size: 12px; font-weight: 700;
+    }
+
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      margin: 14px 0;
+    }
+    .tab-btn {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
+      padding: 12px; font-weight: 800; font-size: 14px; cursor: pointer;
+      box-shadow: var(--shadow); color: var(--ink);
+    }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+    .stat {
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .stat.emerald { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .stat.amber { background: var(--amber-soft); border-color: #fde68a; }
+    .stat-label { font-size: 14px; font-weight: 700; opacity: 0.9; }
+    .stat-val { font-size: 32px; font-weight: 900; margin-top: 8px; line-height: 1; }
+    .stat-sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+    .stat-icon {
+      width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+      background: rgba(15,23,42,0.08); font-size: 16px; flex: none;
+    }
+    .stat.emerald .stat-icon { background: rgba(255,255,255,0.2); }
+
     .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 14px;
-      box-shadow: 0 4px 14px #d9770614;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px;
     }
-    .status-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; font-size: 0.84rem; }
-    .pill {
-      display: inline-block; padding: 3px 10px; border-radius: 999px;
-      background: var(--amber-50); border: 1px solid var(--border);
-      color: var(--brown); font-weight: 700; font-size: 0.8rem;
+    .card-title { margin: 0 0 4px; font-size: 18px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .card-sub { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+
+    .row-item {
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+      margin-bottom: 10px; background: #fff;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
-    .loc-box {
-      border: 1px solid var(--border); background: #fffdf7;
-      border-radius: 16px; padding: 12px; display: grid; gap: 8px;
-    }
-    label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--brown); margin-bottom: 4px; }
+    .row-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .progress { height: 8px; background: #e2e8f0; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .progress > div { height: 100%; background: var(--teal); transition: width 0.25s; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) { .form-grid.two { grid-template-columns: 1fr 1fr; } }
+    label { display: block; font-size: 12px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
     input, select, textarea {
-      width: 100%; padding: 9px 11px; border-radius: 12px;
-      border: 1px solid #d6d3d1; font-size: 0.9rem; background: #fff;
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 12px; padding: 10px 12px;
+      background: #fff; color: var(--ink);
     }
-    .route-preview {
-      background: var(--amber-50); border: 1px solid var(--border);
-      border-radius: 14px; padding: 10px 12px; font-size: 0.86rem;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center;
-    }
-    .job-card {
-      border: 1px solid #e7e5e4; background: #fffdf7;
-      border-radius: 16px; padding: 12px; margin-top: 10px; display: grid; gap: 8px;
-    }
-    .progress-wrap { height: 10px; background: #fde68a66; border-radius: 999px; overflow: hidden; }
-    .progress-bar { height: 100%; background: linear-gradient(90deg, #d97706, #15803d); transition: width 0.25s ease; }
+
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #fffbeb; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 6px; z-index: 25;
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+      background: #fff; border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px;
     }
-    .bottom-nav button {
-      flex: 1; max-width: 180px; background: transparent; color: var(--muted);
-      border: none; border-radius: 12px; padding: 8px 6px; font-size: 0.82rem;
+    .nav-btn {
+      border: 0; background: transparent; padding: 6px 4px; border-radius: 10px;
+      font-size: 11px; font-weight: 800; color: var(--muted); cursor: pointer;
     }
-    .bottom-nav button.active { background: var(--amber-100); color: var(--brown); font-weight: 800; }
+    .nav-btn.active { color: var(--teal); background: var(--emerald-soft); }
+
     .modal-backdrop {
-      position: fixed; inset: 0; background: #00000066;
-      display: none; place-items: center; padding: 14px; z-index: 50;
+      position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 14px;
     }
-    .modal-backdrop.open { display: grid; }
+    .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--bg); border: 2px solid var(--amber-600);
-      border-radius: 18px; width: 100%; max-width: 500px; padding: 16px;
-      display: grid; gap: 10px; max-height: 90vh; overflow-y: auto;
+      background: #fff; border-radius: 18px; width: 100%; max-width: 480px;
+      max-height: 90vh; overflow: auto; padding: 18px; box-shadow: 0 20px 50px rgba(0,0,0,0.25);
     }
+    .toast {
+      position: fixed; left: 50%; bottom: 78px; transform: translateX(-50%) translateY(20px);
+      background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 99px;
+      font-size: 13px; font-weight: 700; opacity: 0; pointer-events: none; z-index: 60;
+      transition: all 0.2s;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .muted { color: var(--muted); font-size: 12px; }
+    .flex-gap { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .hidden { display: none !important; }
-    .muted { color: var(--muted); font-size: 0.82rem; }
-    a.map-link { color: var(--brown); font-weight: 700; text-decoration: underline; font-size: 0.84rem; }
   </style>
 </head>
 <body>
-  <header>
+  <header class="topbar">
     <div class="brand">
       <div class="badge">
-        <img src="16086.jpg" alt="SPG" onerror="this.remove(); document.getElementById('spgFallback').style.display='block';" />
-        <span id="spgFallback" style="display:none;">SPG</span>
+        <img src="16086.jpg" alt="SPG" onerror="this.remove();this.parentElement.textContent='SPG';" />
       </div>
-      <div>
-        <h1>ရွှေပုံကြီး မြေတင်မြေချ လုပ်ငန်း</h1>
-        <p id="sessionInfo">အကောင့်မဝင်ရသေးပါ</p>
+      <div style="min-width:0;">
+        <div class="brand-title">ရွှေပုံကြီး မြေတင်မြေချ</div>
+        <div class="brand-sub">
+          <span id="cloudDot" class="dot"></span>
+          <span id="cloudStatus">Local Mode</span>
+          <span id="sessionBadge">· ဧည့်သည်</span>
+        </div>
       </div>
     </div>
-    <div class="actions">
-      <button class="secondary" onclick="openModal('syncModal')">Cloud / Config</button>
-      <button id="authBtn" onclick="openModal('authModal')">အကောင့်ဝင်ရန်</button>
-      <button id="logoutBtn" class="secondary hidden" onclick="logout()">ထွက်ရန်</button>
+    <div class="top-actions">
+      <button type="button" class="btn btn-sm" data-action="open-modal" data-modal="cloudModal">Cloud</button>
+      <button type="button" class="btn btn-dark btn-sm" id="authTopBtn" data-action="open-auth">ဝင်ရန်</button>
     </div>
   </header>
 
-  <main class="container">
-    <section class="card status-bar">
-      <div>Live Sync: <span class="pill" id="syncStatus">localStorage (Config မထည့်ရသေး)</span></div>
-      <div class="muted" id="pendingNotice"></div>
+  <main class="wrap">
+    <section id="statusBanner" class="banner">
+      <div class="megaphone">📢</div>
+      <div style="flex:1; min-width:0;">
+        <div class="banner-head">
+          <h1 id="bannerTitle" class="banner-title">ဒီနေ့ အလုပ်ရှိပါတယ်</h1>
+          <span id="bannerCountPill" class="pill-count">ကားလို 0 ခု</span>
+        </div>
+        <p id="bannerDesc" class="banner-desc">
+          လက်ရှိ ကားလိုအပ်နေသော လမ်းကြောင်း 0 ခု ရှိပါသည်။ အောက်ပါစာရင်းတွင် ကြည့်ရှုပြီး ဆက်သွယ်နိုင်ပါသည်။
+        </p>
+        <div class="banner-foot">
+          <button type="button" class="btn btn-dark btn-sm" data-action="toggle-shop">⏻ အလုပ်ပိတ်ရန်</button>
+          <span id="todayChip" class="date-chip">🕒 30 Dec 2026</span>
+          <button type="button" class="btn btn-emerald btn-sm" data-action="open-modal" data-modal="jobModal">+ အလုပ်တင်ရန်</button>
+        </div>
+      </div>
     </section>
 
-    <!-- Jobs Tab -->
-    <section id="jobsTab" class="card">
-      <h2 style="margin:0 0 10px; font-size:1rem; color:var(--brown);">အလုပ်တင်ရန် (Approved Customer / Admin)</h2>
-      <div class="grid-2">
+    <div class="tabs">
+      <button type="button" class="tab-btn active" data-action="switch-tab" data-tab="routes">🚛 လမ်းကြောင်းများ</button>
+      <button type="button" class="tab-btn" data-action="switch-tab" data-tab="users">👥 အသုံးပြုသူများ (<span id="userTabCount">1</span>)</button>
+    </div>
+
+    <section class="stats">
+      <div class="stat">
         <div>
-          <label>ကားအမျိုးအစား</label>
-          <select id="truckType">
-            <option value="Dumper (၁၀ ဘီး)">Dumper (၁၀ ဘီး)</option>
-            <option value="Tipper (၆ ဘီး)">Tipper (၆ ဘီး)</option>
-            <option value="Backhoe / Excavator">Backhoe / Excavator</option>
-          </select>
+          <div class="stat-label">စုစုပေါင်း အလုပ်</div>
+          <div id="statTotalJobs" class="stat-val">0</div>
+          <div class="stat-sub">လမ်းကြောင်း</div>
         </div>
+        <div class="stat-icon">📋</div>
+      </div>
+      <div class="stat emerald">
         <div>
-          <label>စုစုပေါင်း စီးရေ (Total)</label>
-          <input id="truckTotal" type="number" min="1" value="5" />
+          <div class="stat-label">အလုပ်ရှိ / ကားလို နေဆဲ</div>
+          <div id="statOpenJobs" class="stat-val">0</div>
+          <div class="stat-sub">ခု ရှိသည်</div>
         </div>
+        <div class="stat-icon">🚚</div>
       </div>
-
-      <div class="grid-2" style="margin-top:10px;">
-        <div class="loc-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>Pickup (မြေတင်နေရာ)</strong>
-            <button type="button" class="secondary" onclick="captureGPS('pickup')">GPS ယူမယ်</button>
-          </div>
-          <input id="pickupLabel" placeholder="နေရာအမည် (ဥပမာ - တောင်ဒဂုံ မြေကွက်)" oninput="updateRoutePreview()" />
-          <input id="pickupMap" placeholder="Google Maps Link သို့မဟုတ် lat,lng" oninput="parseMapInput('pickup')" />
-          <div class="grid-2">
-            <input id="pickupLat" placeholder="Lat (ဥပမာ 16.84)" oninput="updateRoutePreview()" />
-            <input id="pickupLng" placeholder="Lng (ဥပမာ 96.22)" oninput="updateRoutePreview()" />
-          </div>
+      <div class="stat amber">
+        <div>
+          <div class="stat-label">ကားထွက်နေဆဲ</div>
+          <div id="statDispatched" class="stat-val">0</div>
+          <div class="stat-sub">လမ်းကြောင်း</div>
         </div>
-
-        <div class="loc-box">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>Drop-off (မြေချနေရာ)</strong>
-            <button type="button" class="secondary" onclick="captureGPS('drop')">GPS ယူမယ်</button>
-          </div>
-          <input id="dropLabel" placeholder="နေရာအမည် (ဥပမာ - သန်လျင် မြေချကွင်း)" oninput="updateRoutePreview()" />
-          <input id="dropMap" placeholder="Google Maps Link သို့မဟုတ် lat,lng" oninput="parseMapInput('drop')" />
-          <div class="grid-2">
-            <input id="dropLat" placeholder="Lat (ဥပမာ 16.77)" oninput="updateRoutePreview()" />
-            <input id="dropLng" placeholder="Lng (ဥပမာ 96.25)" oninput="updateRoutePreview()" />
-          </div>
+        <div class="stat-icon">⏱️</div>
+      </div>
+      <div class="stat">
+        <div>
+          <div class="stat-label">အသုံးပြုသူ စုစုပေါင်း</div>
+          <div id="statUsers" class="stat-val">1</div>
+          <div class="stat-sub">ဦး</div>
         </div>
+        <div class="stat-icon">🔵</div>
       </div>
-
-      <div class="route-preview" style="margin-top:10px;">
-        <div id="routeEstimate">အနီးဆုံးလမ်းကြောင်း: Pickup / Drop-off coordinate ထည့်ပါ</div>
-        <a id="previewDirLink" class="map-link hidden" target="_blank" rel="noopener">Google Maps Directions ဖွင့်ရန်</a>
-      </div>
-
-      <div style="margin-top:10px;">
-        <button onclick="createJob()">အလုပ်တင်မည်</button>
-      </div>
-
-      <div id="jobsList"></div>
     </section>
 
-    <!-- Users Tab (Admin) -->
-    <section id="usersTab" class="card hidden">
-      <h2 style="margin:0 0 10px; font-size:1rem; color:var(--brown);">အသုံးပြုသူများ (Admin Controls)</h2>
-      <div id="usersList"></div>
+    <section id="viewRoutes" class="card">
+      <div class="row-top" style="margin-bottom:10px;">
+        <div>
+          <h2 class="card-title">လမ်းကြောင်းများ (Dispatch)</h2>
+          <p class="card-sub" style="margin:0;">Pickup / Drop-off GPS နှင့် 5 စီးပြည့်လျှင် ကားထွက်မယ်</p>
+        </div>
+        <button type="button" class="btn btn-emerald btn-sm" data-action="open-modal" data-modal="jobModal">+ အလုပ်သစ်</button>
+      </div>
+      <div id="routesList"></div>
     </section>
 
-    <!-- History Tab (Admin) -->
-    <section id="historyTab" class="card hidden">
-      <h2 style="margin:0 0 10px; font-size:1rem; color:var(--brown);">History (Admin သီးသန့်)</h2>
-      <div id="historyList"></div>
+    <section id="viewUsers" class="card hidden">
+      <h2 class="card-title">👥 အသုံးပြုသူများ စီမံခန့်ခွဲမှု (Admin သီးသန့်)</h2>
+      <p class="card-sub">အသစ်ဝင်ရောက်လာသူများကို Admin မှ အတည်ပြုပေးမှ ဝင်ရောက်နိုင်ပါမည်။</p>
+      <div id="usersBox"></div>
+    </section>
+
+    <section id="viewHistory" class="card hidden">
+      <h2 class="card-title">📜 မှတ်တမ်း (Admin သီးသန့်)</h2>
+      <p class="card-sub">ထွက်သွားသော ကားများနှင့် အလုပ်မှတ်တမ်းများ</p>
+      <div id="historyBox"></div>
     </section>
   </main>
 
   <nav class="bottom-nav">
-    <button id="navJobs" class="active" onclick="switchTab('jobsTab','navJobs')">ကားထွက်စာရင်း</button>
-    <button id="navUsers" class="hidden" onclick="switchTab('usersTab','navUsers')">အသုံးပြုသူများ</button>
-    <button id="navHistory" class="hidden" onclick="switchTab('historyTab','navHistory')">History</button>
+    <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="routes">လမ်းကြောင်း</button>
+    <button type="button" class="nav-btn" data-action="open-modal" data-modal="jobModal">အလုပ်တင်</button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="users">အသုံးပြုသူ</button>
+    <button type="button" class="nav-btn" data-action="switch-tab" data-tab="history">မှတ်တမ်း</button>
   </nav>
 
   <!-- Auth Modal -->
-  <div class="modal-backdrop" id="authModal">
+  <div id="authModal" class="modal-backdrop">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0;">ရွှေပုံကြီး အကောင့်</h3>
-        <button class="secondary" onclick="closeModal('authModal')">ပိတ်ရန်</button>
+      <div class="row-top">
+        <h3 style="margin:0;">အကောင့်ဝင်ရန် / မှတ်ပုံတင်ရန်</h3>
+        <button type="button" class="btn btn-sm" data-action="close-modal">✕</button>
       </div>
-      <div class="actions">
-        <button id="tabLoginBtn" onclick="setAuthMode('login')">အကောင့်ဝင်ရန်</button>
-        <button id="tabRegBtn" class="secondary" onclick="setAuthMode('register')">အကောင့်သစ်ဖွင့်ရန်</button>
+      <div class="flex-gap" style="margin:12px 0;">
+        <button type="button" class="btn btn-dark btn-sm" id="modeLoginBtn" data-action="auth-mode" data-mode="login">ဝင်ရန်</button>
+        <button type="button" class="btn btn-sm" id="modeRegBtn" data-action="auth-mode" data-mode="register">အကောင့်သစ်</button>
+        <button type="button" class="btn btn-soft-danger btn-sm hidden" id="logoutBtn" data-action="logout">ထွက်ရန်</button>
       </div>
-      <div id="loginBox">
-        <label>ဖုန်းနံပါတ် သို့မဟုတ် Gmail/Email</label>
-        <input id="loginId" placeholder="09762576856 သို့မဟုတ် name@gmail.com" />
-        <label style="margin-top:8px;">စကားဝှက်</label>
-        <input id="loginPass" type="password" placeholder="စကားဝှက်" />
-        <button style="margin-top:10px; width:100%;" onclick="loginUser()">အကောင့်ဝင်မည်</button>
+      <form id="authForm" class="form-grid">
+        <div id="regNameWrap" class="hidden">
+          <label>အမည်</label>
+          <input type="text" id="authName" placeholder="ဥပမာ - ကိုမောင်မောင်" />
+        </div>
+        <div>
+          <label>ဖုန်းနံပါတ် သို့မဟုတ် Gmail</label>
+          <input type="text" id="authPhone" required placeholder="09762576856" />
+        </div>
+        <div>
+          <label>စကားဝှက်</label>
+          <input type="password" id="authPass" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn btn-emerald" id="authSubmitBtn">အကောင့်ဝင်မည်</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Job Modal -->
+  <div id="jobModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="row-top">
+        <h3 style="margin:0;">လမ်းကြောင်း / အလုပ်သစ်တင်ရန်</h3>
+        <button type="button" class="btn btn-sm" data-action="close-modal">✕</button>
       </div>
-      <div id="registerBox" class="hidden">
-        <label>အမည်</label>
-        <input id="regName" placeholder="အမည်အပြည့်အစုံ" />
-        <label style="margin-top:8px;">ဖုန်းနံပါတ်</label>
-        <input id="regPhone" placeholder="09xxxxxxxxx" />
-        <label style="margin-top:8px;">Gmail / Email (Optional)</label>
-        <input id="regEmail" placeholder="example@gmail.com" />
-        <label style="margin-top:8px;">စကားဝှက်</label>
-        <input id="regPass" type="password" placeholder="စကားဝှက်" />
-        <button style="margin-top:10px; width:100%;" onclick="registerUser()">စာရင်းသွင်းမည်</button>
+      <form id="jobForm" class="form-grid" style="margin-top:12px;">
+        <div class="form-grid two">
+          <div>
+            <label>Pickup (မြေတင်နေရာ)</label>
+            <input type="text" id="pickupName" required placeholder="ဥပမာ - တောင်ဒဂုံ မြေကျင်း" />
+          </div>
+          <div>
+            <label>Drop-off (မြေချနေရာ)</label>
+            <input type="text" id="dropoffName" required placeholder="ဥပမာ - သန်လျင် ဆိုက်" />
+          </div>
+        </div>
+        <div class="form-grid two">
+          <div>
+            <label>Pickup GPS (lat,lng)</label>
+            <input type="text" id="pickupGps" placeholder="16.8500,96.2100" />
+          </div>
+          <div>
+            <label>Drop-off GPS (lat,lng)</label>
+            <input type="text" id="dropoffGps" placeholder="16.7700,96.2400" />
+          </div>
+        </div>
+        <div class="form-grid two">
+          <div>
+            <label>လိုအပ်သော ကားအရေအတွက်</label>
+            <input type="number" id="truckTarget" min="1" max="50" value="5" required />
+          </div>
+          <div>
+            <label>ဆက်သွယ်ရန် ဖုန်း</label>
+            <input type="text" id="contactPhone" placeholder="09..." />
+          </div>
+        </div>
+        <div>
+          <label>မှတ်ချက်</label>
+          <textarea id="jobNote" rows="2" placeholder="လမ်းအခြေအနေ / အချိန်"></textarea>
+        </div>
+        <button type="submit" class="btn btn-emerald">အလုပ်တင်မည်</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Cloud Modal -->
+  <div id="cloudModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="row-top">
+        <h3 style="margin:0;">Firebase Cloud Config</h3>
+        <button type="button" class="btn btn-sm" data-action="close-modal">✕</button>
+      </div>
+      <p class="muted" style="margin:8px 0;">Firebase Console မှ <code>firebaseConfig</code> JSON ကို ထည့်ပြီး Save & Connect နှိပ်ပါ။</p>
+      <textarea id="firebaseJsonInput" rows="7" placeholder='{"apiKey":"...","projectId":"..."}'></textarea>
+      <div class="flex-gap" style="margin-top:10px;">
+        <button type="button" class="btn btn-emerald" data-action="save-firebase">Save & Connect</button>
+        <button type="button" class="btn btn-soft-danger" data-action="clear-firebase">Reset Local</button>
       </div>
     </div>
   </div>
 
-  <!-- Firebase Config Modal -->
-  <div class="modal-backdrop" id="syncModal">
-    <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0;">Firebase Config (Live Sync)</h3>
-        <button class="secondary" onclick="closeModal('syncModal')">ပိတ်ရန်</button>
-      </div>
-      <p class="muted" style="margin:0;">Firebase Console → Project settings → General → Your apps (Config) ထဲက JSON/object ကို ထည့်ပြီး Save နှိပ်ပါ။</p>
-      <textarea id="firebaseConfigInput" rows="7" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'></textarea>
-      <div class="actions">
-        <button onclick="saveFirebaseConfig()">Save & Connect</button>
-        <button class="secondary" onclick="clearFirebaseConfig()">Clear</button>
-      </div>
-    </div>
-  </div>
+  <div id="toast" class="toast"></div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <script>
+    (function () {
+      const STORAGE_KEY = "spg_dispatch_state_v2";
+      const FB_KEY = "spg_firebase_config_v1";
+      const ADMIN_PHONE = "09762576856";
+      const ADMIN_PASS = "pnnk2005";
 
-    const ADMIN_PHONE = "09762576856";
-    const ADMIN_PASS = "pnnk2005";
-    const STORAGE_KEY = "spg_live_state_v2";
-    const CFG_KEY = "spg_live_cfg_v2";
+      const defaultState = {
+        shopOpen: true,
+        users: [
+          { id: "admin-1", name: "Admin (ရွှေပုံကြီး)", phone: ADMIN_PHONE, pass: ADMIN_PASS, role: "admin", status: "approved" }
+        ],
+        jobs: [],
+        history: [],
+        sessionUserId: null
+      };
 
-    let db = null;
-    let unsubs = [];
-    let state = loadLocal();
-    let currentUser = JSON.parse(sessionStorage.getItem("spg_session_v2") || "null");
+      let state = loadState();
+      let authMode = "login";
+      let activeTab = "routes";
+      let fbUnsub = null;
 
-    function loadLocal() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { users: [], jobs: [], history: [] }; }
-      catch { return { users: [], jobs: [], history: [] }; }
-    }
-    function saveLocal() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-
-    function parseConfig(raw) {
-      const cleaned = raw.trim().replace(/^const\s+firebaseConfig\s*=\s*/, "").replace(/;$/, "");
-      return JSON.parse(cleaned);
-    }
-
-    function haversineKm(lat1, lon1, lat2, lon2) {
-      const R = 6371;
-      const toRad = d => (d * Math.PI) / 180;
-      const dLat = toRad(lat2 - lat1);
-      const dLon = toRad(lon2 - lon1);
-      const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    }
-
-    function buildRouteInfo(pLat, pLng, dLat, dLng) {
-      const valid = [pLat, pLng, dLat, dLng].every(v => Number.isFinite(v));
-      if (!valid) return null;
-      const straightKm = haversineKm(pLat, pLng, dLat, dLng);
-      const estRoadKm = straightKm * 1.28;
-      const estMins = Math.max(1, Math.round((estRoadKm / 32) * 60));
-      const url = `https://www.google.com/maps/dir/?api=1&origin=${pLat},${pLng}&destination=${dLat},${dLng}&travelmode=driving`;
-      return { straightKm: straightKm.toFixed(2), estRoadKm: estRoadKm.toFixed(2), estMins, url };
-    }
-
-    window.parseMapInput = (prefix) => {
-      const raw = document.getElementById(prefix + "Map").value.trim();
-      const match = raw.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/) || raw.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
-      if (match) {
-        document.getElementById(prefix + "Lat").value = match[1];
-        document.getElementById(prefix + "Lng").value = match[2];
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(defaultState);
+          const parsed = JSON.parse(raw);
+          return { ...structuredClone(defaultState), ...parsed };
+        } catch (_) {
+          return structuredClone(defaultState);
+        }
       }
-      updateRoutePreview();
-    };
 
-    window.captureGPS = (prefix) => {
-      if (!navigator.geolocation) return alert("ဒီ Browser မှာ GPS မရပါ။");
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          document.getElementById(prefix + "Lat").value = pos.coords.latitude.toFixed(6);
-          document.getElementById(prefix + "Lng").value = pos.coords.longitude.toFixed(6);
-          updateRoutePreview();
-        },
-        err => alert("GPS ရယူမရပါ: " + err.message),
-        { enableHighAccuracy: true }
-      );
-    };
-
-    window.updateRoutePreview = () => {
-      const pLat = parseFloat(document.getElementById("pickupLat").value);
-      const pLng = parseFloat(document.getElementById("pickupLng").value);
-      const dLat = parseFloat(document.getElementById("dropLat").value);
-      const dLng = parseFloat(document.getElementById("dropLng").value);
-      const info = buildRouteInfo(pLat, pLng, dLat, dLng);
-      const estEl = document.getElementById("routeEstimate");
-      const linkEl = document.getElementById("previewDirLink");
-      if (!info) {
-        estEl.textContent = "အနီးဆုံးလမ်းကြောင်း: Pickup / Drop-off coordinate ထည့်ပါ";
-        linkEl.classList.add("hidden");
-        return;
+      function saveLocal() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
       }
-      estEl.textContent = `အနီးဆုံးခန့်မှန်းလမ်းကြောင်း: ~${info.estRoadKm} km (လေကြောင်း ${info.straightKm} km · ~${info.estMins} min)`;
-      linkEl.href = info.url;
-      linkEl.classList.remove("hidden");
-    };
 
-    async function initFirebase() {
-      unsubs.forEach(u => u && u());
-      unsubs = [];
-      const rawCfg = localStorage.getItem(CFG_KEY);
-      const inputEl = document.getElementById("firebaseConfigInput");
-      if (rawCfg && inputEl) inputEl.value = rawCfg;
-
-      if (!rawCfg) {
-        db = null;
-        document.getElementById("syncStatus").textContent = "localStorage (Config မထည့်ရသေး)";
-        renderAll();
-        return;
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
       }
-      try {
-        const cfg = parseConfig(rawCfg);
-        const app = initializeApp(cfg, "spg-live-" + cfg.projectId);
-        db = getFirestore(app);
-        document.getElementById("syncStatus").textContent = "Firestore Live (" + cfg.projectId + ")";
 
-        unsubs.push(onSnapshot(collection(db, "users"), snap => {
-          state.users = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          saveLocal(); renderAll();
-        }));
-        unsubs.push(onSnapshot(query(collection(db, "jobs"), orderBy("createdAt", "desc")), snap => {
-          state.jobs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          saveLocal(); renderAll();
-        }));
-        unsubs.push(onSnapshot(query(collection(db, "history"), orderBy("createdAt", "desc")), snap => {
-          state.history = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          saveLocal(); renderAll();
-        }));
-      } catch (err) {
-        db = null;
-        document.getElementById("syncStatus").textContent = "Config Error: " + err.message;
-        renderAll();
+      function currentUser() {
+        return state.users.find(u => u.id === state.sessionUserId) || null;
       }
-    }
 
-    window.saveFirebaseConfig = () => {
-      const raw = document.getElementById("firebaseConfigInput").value.trim();
-      if (!raw) return alert("Config ထည့်ပါ။");
-      try {
-        parseConfig(raw);
-        localStorage.setItem(CFG_KEY, raw);
-        closeModal("syncModal");
-        initFirebase();
-      } catch (e) { alert("Config JSON မမှန်ပါ: " + e.message); }
-    };
-    window.clearFirebaseConfig = () => {
-      localStorage.removeItem(CFG_KEY);
-      document.getElementById("firebaseConfigInput").value = "";
-      initFirebase();
-    };
+      function isAdmin() {
+        const u = currentUser();
+        return !!(u && u.role === "admin" && u.status === "approved");
+      }
 
-    async function persistUser(user) {
-      const idx = state.users.findIndex(u => u.id === user.id);
-      if (idx >= 0) state.users[idx] = user; else state.users.push(user);
-      saveLocal();
-      if (db) await setDoc(doc(db, "users", user.id), user, { merge: true });
-      renderAll();
-    }
+      function parseGps(str) {
+        if (!str) return null;
+        const m = str.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
+        if (!m) return null;
+        return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
+      }
 
-    async function addHistory(text) {
-      const entry = { id: "h_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), text, createdAt: Date.now() };
-      state.history.unshift(entry);
-      saveLocal();
-      if (db) await setDoc(doc(db, "history", entry.id), entry);
-    }
+      function estimateKm(pGps, dGps) {
+        const a = parseGps(pGps), b = parseGps(dGps);
+        if (!a || !b) return null;
+        const R = 6371, toRad = x => x * Math.PI / 180;
+        const dLat = toRad(b.lat - a.lat), dLng = toRad(b.lng - a.lng);
+        const h = Math.sin(dLat/2)**2 + Math.cos(toRad(a.lat))*Math.cos(toRad(b.lat))*Math.sin(dLng/2)**2;
+        return (2 * R * Math.asin(Math.sqrt(h)) * 1.25).toFixed(1);
+      }
 
-    window.registerUser = async () => {
-      const name = document.getElementById("regName").value.trim();
-      const phone = document.getElementById("regPhone").value.trim();
-      const email = document.getElementById("regEmail").value.trim().toLowerCase();
-      const pass = document.getElementById("regPass").value;
-      if (!name || !phone || !pass) return alert("အမည်၊ ဖုန်းနံပါတ် နဲ့ စကားဝှက် ထည့်ပါ။");
-      const id = "u_" + phone.replace(/\D/g, "");
-      const user = { id, name, phone, email, pass, role: "customer", status: "pending", createdAt: Date.now() };
-      await persistUser(user);
-      currentUser = user;
-      sessionStorage.setItem("spg_session_v2", JSON.stringify(currentUser));
-      closeModal("authModal");
-      alert("စာရင်းသွင်းပြီးပါပြီ။ Admin အတည်ပြုချက်ကို စောင့်ဆိုင်းနေပါသည်။");
-    };
+      function mapsUrl(job) {
+        const p = parseGps(job.pickupGps), d = parseGps(job.dropoffGps);
+        const origin = p ? `${p.lat},${p.lng}` : encodeURIComponent(job.pickupName);
+        const dest = d ? `${d.lat},${d.lng}` : encodeURIComponent(job.dropoffName);
+        return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}`;
+      }
 
-    window.loginUser = () => {
-      const idInput = document.getElementById("loginId").value.trim();
-      const pass = document.getElementById("loginPass").value;
-      if (idInput === ADMIN_PHONE && pass === ADMIN_PASS) {
-        currentUser = { id: "admin_main", name: "Admin", phone: ADMIN_PHONE, role: "admin", status: "approved" };
-        sessionStorage.setItem("spg_session_v2", JSON.stringify(currentUser))
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+      }
+
+      function render() {
+        const u = currentUser();
+        const admin = isAdmin();
+        const openJobs = state.jobs.filter(j => j.status === "open");
+        const dispatchedJobs = state.jobs.filter(j => j.status === "dispatched");
+        const neededTrucks = openJobs.reduce((sum, j) => sum + Math.max(0, (j.target || 5) - (j.tru

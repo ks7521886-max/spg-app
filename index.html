@@ -399,6 +399,10 @@
         sessionUserId: null
       };
 
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+
       let state = loadState();
       let authMode = "login";
       let activeTab = "routes";
@@ -407,11 +411,18 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return structuredClone(defaultState);
+          if (!raw) return cloneDefault();
           const parsed = JSON.parse(raw);
-          return { ...structuredClone(defaultState), ...parsed };
+          const base = cloneDefault();
+          return {
+            ...base,
+            ...parsed,
+            users: Array.isArray(parsed.users) && parsed.users.length ? parsed.users : base.users,
+            jobs: Array.isArray(parsed.jobs) ? parsed.jobs : base.jobs,
+            history: Array.isArray(parsed.history) ? parsed.history : base.history
+          };
         } catch (_) {
-          return structuredClone(defaultState);
+          return cloneDefault();
         }
       }
 

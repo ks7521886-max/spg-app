@@ -384,6 +384,9 @@
 
   <script>
     (function () {
+      window.onerror = function (msg, url, line) {
+  alert("JS Error: " + msg + " (line " + line + ")");
+      };
       const STORAGE_KEY = "spg_dispatch_state_v2";
       const FB_KEY = "spg_firebase_config_v1";
       const ADMIN_PHONE = "09762576856";

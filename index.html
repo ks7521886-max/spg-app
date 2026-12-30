@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>ရွှေပုံကြီး မြေတင်မြေချ</title>
+  <style>
+    :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#475569;--teal:#0f766e;--soft:#ecfdf5;--border:#e2e8f0}
+    *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Myanmar",sans-serif;background:var(--bg);color:var(--ink);padding:14px}
+    .wrap{max-width:680px;margin:0 auto}.bar,.banner,.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px}
+    .bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .banner{background:var(--soft);border-color:#a7f3d0}
+    .btn{border:1px solid #cbd5e1;background:#fff;color:var(--ink);padding:8px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn-dark{background:var(--ink);color:#fff;border-color:var(--ink)}.btn-teal{background:var(--teal);color:#fff;border-color:var(--teal)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.muted{color:var(--muted);font-size:13px}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+    .modal.open{display:flex}.modal-card{background:#fff;border-radius:16px;padding:16px;width:100%;max-width:440px}
+    input,textarea{width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0 10px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <div><strong>ရွှေပုံကြီး မြေတင်မြေချ</strong> <span id="who" class="muted">· ဧည့်သည်</span></div>
+    <div>
+      <button type="button" class="btn" id="cloudBtn">Cloud</button>
+      <button type="button" class="btn btn-dark" id="authBtn">ဝင်ရန်</button>
+    </div>
+  </div>
+  <div class="banner">
+    <strong id="shopText">ဒီနေ့ အလုပ်ရှိပါတယ်</strong> · <span id="countText">ကားလို 0 ခု</span>
+    <div style="margin-top:8px;">
+      <button type="button" class="btn" id="shopBtn">⏻ အလုပ်ပိတ်/ဖွင့်</button>
+      <button type="button" class="btn btn-teal" id="jobBtn">+ အလုပ်တင်ရန်</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card">လမ်းကြောင်း: <strong id="jobCount">0</strong></div>
+    <div class="card">အသုံးပြုသူ: <strong id="userCount">1</strong></div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<div class="modal" id="authModal"><div class="modal-card">
+  <h3>Admin ဝင်ရန်</h3>
+  <input id="pInput" placeholder="09762576856" />
+  <input id="pwInput" type="password" placeholder="စကားဝှက်" />
+  <button type="button" class="btn btn-teal" id="loginOk">အတည်ပြု</button>
+  <button type="button" class="btn" data-close>ပိတ်</button>
+</div></div>
+
+<div class="modal" id="jobModal"><div class="modal-card">
+  <h3>အလုပ်သစ်</h3>
+  <input id="pickInput" placeholder="Pickup" />
+  <input id="dropInput" placeholder="Drop-off" />
+  <button type="button" class="btn btn-teal" id="jobOk">တင်မည်</button>
+  <button type="button" class="btn" data-close>ပိတ်</button>
+</div></div>
+
+<div class="modal" id="cloudModal"><div class="modal-card">
+  <h3>Firebase Cloud Config</h3>
+  <textarea id="fbInput" rows="5" placeholder='{"apiKey":"..."}'></textarea>
+  <button type="button" class="btn btn-teal" id="fbOk">သိမ်းမည်</button>
+  <button type="button" class="btn" data-close>ပိတ်</button>
+</div></div>
+
+<script>
+(function(){
+  var KEY="spg_v4",FB_KEY="spg_fb_cfg",ADMIN_P="09762576856",ADMIN_PW="pnnk2005";
+  var st={shop:true,user:null,users:[{phone:ADMIN_P,pass:ADMIN_PW,role:"admin",name:"Admin"}],jobs:[]};
+  try{var r=localStorage.getItem(KEY);if(r){var d=JSON.parse(r);if(d&&typeof d==="object")st=Object.assign(st,d);}}catch(_){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(_){}}
+  function openM(id){document.getElementById(id).classList.add("open");}
+  function closeM(){document.querySelectorAll(".modal").forEach(function(m){m.classList.remove("open");});}
+  function render(){
+    var openJ=st.jobs.filter(function(j){return j.status==="open";});
+    var need=openJ.reduce(function(a,j){return a+Math.max(0,5-(j.trucks||0));},0);
+    document.getElementById("who").textContent=st.user?("· "+st.user.name):"· ဧည့်သည်";
+    document.getElementById("authBtn").textContent=st.user?"ထွက်ရန်":"ဝင်ရန်";
+    document.getElementById("shopText").textContent=st.shop?"ဒီနေ့ အလုပ်ရှိပါတယ်":"အလုပ်ပိတ်ထားပါတယ်";
+    document.getElementById("countText").textContent="ကားလို "+need+" ခု";
+    document.getElementById("jobCount").textContent=st.jobs.length;
+    document.getElementById("userCount").textContent=st.users.length;
+    document.getElementById("list").innerHTML=st.jobs.map(function(j,i){
+      return '<div class="card"><strong>'+j.pick+' → '+j.drop+'</strong> ('+(j.trucks||0)+'/5) <button type="button" class="btn" onclick="addTruck('+i+')">+ကား</button></div>';
+    }).join("");
+  }
+  window.addTruck=function(i){
+    if(!st.user||st.user.role!=="admin")return alert("Admin ဝင်ပါ");
+    st.jobs[i].trucks=(st.jobs[i].trucks||0)+1;
+    if(st.jobs[i].trucks>=5)st.jobs[i].status="done";
+    save();render();
+  };
+  document.getElementById("cloudBtn").onclick=function(){document.getElementById("fbInput").value=localStorage.getItem(FB_KEY)||"";openM("cloudModal");};
+  document.getElementById("fbOk").onclick=function(){localStorage.setItem(FB_KEY,document.getElementById("fbInput").value);closeM();alert("သိမ်းပြီးပါပြီ");};
+  document.getElementById("authBtn").onclick=function(){if(st.user){st.user=null;save();render();return;}openM("authModal");};
+  document.getElementById("loginOk").onclick=function(){
+    var p=document.getElementById("pInput").value.trim(),pw=document.getElementById("pwInput").value;
+    var u=st.users.find(function(x){return x.phone===p&&x.pass===pw;});
+    if(!u)return alert("မှားနေပါသည်");
+    st.user=u;save();render();closeM();
+  };
+  document.getElementById("shopBtn").onclick=function(){if(!st.user||st.user.role!=="admin")return alert("Admin ဝင်ပါ");st.shop=!st.shop;save();render();};
+  document.getElementById("jobBtn").onclick=function(){if(!st.user||st.user.role!=="admin")return alert("Admin ဝင်ပါ");openM("jobModal");};
+  document.getElementById("jobOk").onclick=function(){
+    var pick=document.getElementById("pickInput").value.trim(),drop=document.getElementById("dropInput").value.trim();
+    if(!pick||!drop)return;
+    st.jobs.unshift({pick:pick,drop:drop,trucks:0,status:"open"});
+    document.getElementById("pickInput").value="";document.getElementById("dropInput").value="";
+    save();render();closeM();
+  };
+  document.querySelectorAll("[data-close]").forEach(function(b){b.onclick=closeM;});
+  render();
+})();
+</script>
+</body>
+</html>
